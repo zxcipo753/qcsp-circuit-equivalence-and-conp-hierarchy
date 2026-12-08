@@ -1,0 +1,104 @@
+{
+  "affine_fibres": {
+    "possible": 36,
+    "present": 34
+  },
+  "canonical_form_and_modular_simulation": {
+    "3": {
+      "input_pairs": 144,
+      "modular_output_vectors": 12,
+      "references": 14
+    },
+    "5": {
+      "input_pairs": 64,
+      "modular_output_vectors": 40,
+      "references": 20
+    }
+  },
+  "colouring": {
+    "2": {
+      "column_holes": 6,
+      "least_support": 2,
+      "raw_holes": 2
+    },
+    "3": {
+      "column_holes": 24,
+      "least_support": 3,
+      "raw_holes": 6
+    },
+    "4": {
+      "column_holes": 120,
+      "least_support": 4,
+      "raw_holes": 24
+    },
+    "5": {
+      "column_holes": 720,
+      "least_support": 5,
+      "raw_holes": 120
+    }
+  },
+  "conservative_subset_surjections": 64,
+  "difference_transfer": {
+    "axes": 3,
+    "reflexive_failures": 0,
+    "targets": 12
+  },
+  "prefix_comparisons": 1396,
+  "retractions": {
+    "3 to 5": {
+      "ambient_binary_rows": 5184,
+      "axis_binary_rows": 64,
+      "source_wildcard_axis_size": 6
+    },
+    "5 to 7": {
+      "ambient_binary_rows": 186624,
+      "axis_binary_rows": 121,
+      "source_wildcard_axis_size": 9
+    }
+  },
+  "status": "passed",
+  "strict_gate_tables": {
+    "4": {
+      "aggregator_rows": 31,
+      "test_rows": 121
+    },
+    "5": {
+      "aggregator_rows": 53,
+      "test_rows": 53
+    },
+    "6": {
+      "aggregator_rows": 81,
+      "test_rows": 81
+    }
+  },
+  "three_point_operations": [
+    {
+      "joint_binary_pairs": [
+        [
+          0,
+          2
+        ]
+      ],
+      "ternary_pairs": []
+    },
+    {
+      "joint_binary_pairs": [],
+      "ternary_pairs": []
+    },
+    {
+      "joint_binary_pairs": [],
+      "ternary_pairs": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "two_block_algorithms": 531,
+  "wildcard_projection_comparisons": 5120
+}

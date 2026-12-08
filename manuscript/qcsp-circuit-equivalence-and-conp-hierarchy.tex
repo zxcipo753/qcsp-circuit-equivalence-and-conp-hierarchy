@@ -1,0 +1,722 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.38in,textheight=8.55in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{173C47}
+\definecolor{accent}{HTML}{106963}
+\definecolor{paperteal}{HTML}{EDF6F3}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=accent,
+pdftitle={Wildcard Circuit Equivalence and a Conditional Hierarchy of Quantified CSPs in coNP},
+pdfauthor={Qian Peng and Peiwei Wu},
+pdfsubject={Computational complexity of finite-template quantified constraint satisfaction},
+pdfkeywords={quantified CSP, circuit equivalence, coNP, semilattice polymorphisms, rank logic}}
+\urlstyle{same}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\Pclass}{\mathsf P}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\DP}{\mathsf{DP}}
+\newcommand{\PS}{\mathsf{PSPACE}}
+\newcommand{\QC}{\mathsf{QCSP}}
+\newcommand{\CSP}{\mathsf{CSP}}
+\newcommand{\CE}{\mathsf{CEQV}}
+\newcommand{\FPR}{\mathsf{FPR}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathcal E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\many}{\leq_{\mathrm m}^{\mathrm p}}
+\newcommand{\teq}{\equiv_{\mathrm m}^{\mathrm p}}
+\newcommand{\tur}{\leq_{\mathrm T}^{\mathrm p}}
+\newcommand{\strict}{<_{\mathrm T}^{\mathrm p}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wh}{\widehat}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{\bfseries Wildcard Circuit Equivalence and a Conditional\\ Hierarchy of Quantified CSPs in coNP}
+\author{\href{https://orcid.org/0009-0009-2486-2485}{Qian Peng}\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}. ORCID 0009-0009-2486-2485.}
+\qquad \href{https://orcid.org/0009-0008-3096-1669}{Peiwei Wu}\thanks{ORCID 0009-0008-3096-1669.}}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every finite algebra on at least two elements with a fixed finite operation signature, we construct a pinned relational template by adjoining one wildcard to its operation tables. Its quantified constraint satisfaction problem, with arbitrary quantifier prefix, is polynomial-time equivalent to deciding a conjunction of circuit identities over the algebra. Its pinned CSP is solved by arc consistency. For expansions of Abelian groups a single identity suffices. The reverse reduction identifies the values forced in a possibly cyclic system of gate constraints.
+
+Applied to layered algebras of Idziak, Kawa{\l}ek and Krzaczkowski, the construction gives, under ETH and their Strong Exponential Size Hypothesis, two strictly ascending chains of polynomial-time Turing degrees between polynomial time and a coNP-complete problem. The full-product chain starts on thirteen elements and the axis chain on six. The six-element QCSP belongs to coNP unconditionally, and circuit equivalence over the full product reduces to it. We also give two four-element obstructions to extending known tractability tests. For conservative Taylor templates we sharpen Chen's bounded collapse to one active universal position over all defaults and give an unordered first-order reduction that transfers the exact rank-logic spectrum from the existential fragment.
+\end{abstract}
+
+\section{Introduction}
+A fixed finite system of relations can have a tractable constraint satisfaction problem and a hard quantified theory. A quantifier changes the issue from finding one assignment to finding replies that remain valid as later variables are revealed. Even when every individual play can be completed, the completions may disagree on a reply that was due before the plays diverged. We ask which decision problems can occur when the ordinary satisfiability test is as simple as arc consistency.
+
+Zhuk proved that every finite-domain QCSP is in $\Pi_2^P$ or is $\PS$-complete. A six-element language already attains $\Pi_2^P$-completeness \cite[Theorems~4--5, pp.~4--5]{zhukgap}. Figure~1 of that paper records seven possibilities across the full QCSP landscape, covering polynomial time and completeness for six further classes, including $\PS$. Question~4 asks whether any other degrees are attained. In \S2.5 Zhuk suggests that this list might be exhaustive and, in particular, that the interval from $\Pclass$ to $\DP$ might contain only the known possibilities \cite[pp.~8--9]{zhukgap}.
+
+The obstacle is already visible in two blocks. For a matrix $\phi(x,y)$, testing whether every $x$ has an extension asks whether its projection onto the $x$-coordinates is the full relation. A fast algorithm to decide whether that projection is empty has little to say about a single missing row. Our construction makes a missing row encode a disagreement of circuits. Its converse recovers a list of identities from \emph{every} quantified input over the same tables. Thus both the lower and the upper complexity of a circuit problem can survive passage to a finite relational language.
+
+The distinction matters for the questions in \cite[Question~5, p.~5]{zhukgap}. Parts (1) and (2) ask, respectively, for $\Pi_2^P$-hardness or membership in $\Theta_2^P$, and for $\Theta_2^P$-hardness or membership in $\DP$. Part (3) asks for $\DP$-hardness or membership in $\NP\cup\coNP$. Parts (4) and (5) ask for $\NP$-hardness or membership in $\coNP$, and for $\coNP$-hardness or membership in $\NP$, respectively. Part (6) asks for membership in $\Pclass$, $\NP$-hardness, or $\coNP$-hardness. Here $\NP\cup\coNP$ is the union of two classes of languages, and $\DP$ consists of intersections of an NP language with a coNP language.
+
+Peng and Wu \cite{collapse} establish (4) unconditionally. They also give a same-language logspace collapse to the universal--existential fragment for every template without a q-definable mighty tuple of type~I, in particular every non-$\PS$-hard template. This is the unconditional structural form of Question~7. For its literal hypothesis $\QC(B)\in\Pi_2^P$, their corollary assumes $\PS\ne\Pi_2^P$. The collapse in Section~\ref{sec:meet} uses a pair of polymorphisms and makes the replies explicit.
+
+Under ETH and SESH, Figure~\ref{fig:degrees} gives two strictly ascending chains. The full-product chain starts at $L_3=\QC(W(D_3))$ on thirteen elements. The axis chain starts at $\QC(B_3^+)$ on six elements, where $B_3^+=B_3=W(\E_3)$. Our arguments do not identify the two height-three degrees.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small,
+ old/.style={inner sep=2pt,text=ink},box/.style={draw=accent,rounded corners=2pt,
+ fill=paperteal,inner xsep=5pt,inner ysep=3pt,text=ink},
+ poss/.style={->,densely dotted,thick,draw=black!65},new/.style={->,semithick,draw=accent}]
+\node[anchor=west,font=\small\bfseries] at (-.35,1.22) {Known QCSP classes};
+\node[old] (p) at (.05,.1) {$\Pclass$};
+\node[old] (n) at (1.52,.58) {$\NP$};
+\node[old] (c) at (1.52,-.38) {$\coNP$};
+\node[old] (d) at (3.24,.1) {$\DP$};
+\node[old] (th) at (5.22,.1) {$\Theta_2^P$};
+\node[old] (pi) at (7.16,.1) {$\Pi_2^P$};
+\node[old] (ps) at (9.68,.1) {$\PS$};
+\draw[poss] (p)--(n); \draw[poss] (p)--(c); \draw[poss] (n)--(d);
+\draw[poss] (c)--(d); \draw[poss] (d)--(th); \draw[poss] (th)--(pi);
+\draw[->,thick,draw=black!65] (pi)--(ps);
+\draw[black!19] (-.33,-.79)--(10.52,-.79);
+\node[anchor=west,font=\small\bfseries,text=accent] at (-.35,-1.2) {Degrees below coNP-completeness under ETH and SESH};
+\foreach \row/\y/\first/\second/\third in {
+  F/-1.92/L_3/L_5/L_7,A/-2.69/B_3^+/B_5^+/B_7^+} {
+  \node[old] (p\row) at (.05,\y) {$\Pclass$};
+  \node[box] (a\row) at (1.72,\y) {$\first$};
+  \node[box] (b\row) at (3.44,\y) {$\second$};
+  \node[box] (c\row) at (5.16,\y) {$\third$};
+  \node[old] (e\row) at (6.85,\y) {$\cdots$};
+  \node[old] (t\row) at (9.58,\y) {$\overline{\mathsf{3SAT}}$};
+  \draw[new] (p\row)--(a\row); \draw[new] (a\row)--(b\row);
+  \draw[new] (b\row)--(c\row); \draw[new] (c\row)--(e\row);
+  \draw[new] (e\row)--(t\row);
+}
+\end{tikzpicture}
+\caption{The top panel reproduces the class inclusions in \cite[Fig.~1]{zhukgap}, with dotted arrows for gaps left open there. In the two lower rows arrows denote strict polynomial-time Turing reducibility. The upper of these rows shows $L_h=\QC(W(D_h))$ (13 elements at height three). The lower shows $\QC(B_h^+)$, labelled by its axis template (6 elements at height three). Equality of the two initial degrees remains open here.}
+\label{fig:degrees}
+\end{figure}
+
+Our six-element template answers Question~5(6) negatively under two hypotheses. ETH alone excludes polynomial time. SESH alone gives a deterministic cubic-logarithmic exponent. Together they exclude both $\NP$- and $\coNP$-hardness even for polynomial-time Turing reductions. The template belongs to $\coNP$, so it satisfies the membership alternative in (3). Whether it belongs to $\NP$ is undetermined by this argument, leaving (5) open. Either chain answers Question~4 affirmatively under the same assumptions. The unconditional upper dichotomy of \cite{zhukgap} applies to every example here.
+
+On three elements with all singleton relations, Zhuk and Martin's classification gives polynomial time, $\NP$-, $\coNP$-, or $\PS$-completeness \cite[Theorem~6, p.~6]{zm}. Their wildcard Boolean gates are a starting point for our finite-algebra construction. Their two tractability tests based on named operations both succeed on one of our four-element $\coNP$-complete examples. A different four-element example needs three distinct columns to detect a missing row. Chen proved bounded collapsibility and polynomial-time tractability in the conservative Taylor case \cite[Corollaries~5.24--5.25]{chen}. We give a uniform width-one bound and an explicit unordered interpretation of the pinned CSP.
+
+\paragraph{Conventions.}
+A template $B$ has a fixed finite nonempty carrier $D$ and a fixed finite relational signature. A sentence $\Phi$ has a sequence of quantifier blocks of arbitrary widths and a matrix consisting of a conjunction of atoms, including equality. Empty blocks, empty matrices, repeated arguments and nullary symbols are allowed. A pin is a unary singleton relation. In the full game, a reply for an existential block depends on the earlier universal moves. A pp formula consists of existential quantifiers followed by a conjunctive matrix. Its free tuples with witnesses form its \emph{projected relation}. Two-block truth means that this relation is full. A polymorphism preserves each basic relation coordinatewise, hence every pp relation. An idempotent operation preserves all pins. 
+
+For unordered interpretations we use variable, atom and block sorts, argument-position relations and the order of the blocks. Atoms and variables within a block carry no order. For relational CSP targets write $B^\Delta=(B;\Delta)$, where $\Delta=\{(a,a):a\in D\}$, and emit a fact $\Delta(x,y)$ for each equality atom $x=y$. Since equality pp-defines $\Delta$, this pp-interdefinable expansion preserves all polymorphisms and the exact prime spectrum.
+
+Size estimates in atoms and wires count explicit incidence records. For time bounds $N$ denotes an encoded input length, and logarithms have base two. A reduction between classes in a degree chain means a reduction between representative complete languages, with $\Pclass$ denoting the polynomial-time Turing degree. All signatures and heights are fixed before an input is given.
+
+\section{A greedy strategy for semilattice templates}\label{sec:meet}
+
+Consider $\exists y\,\forall x\ (x=y)$ on two elements. Moving $x$ to the front makes it possible to copy $x$ into $y$ and changes the answer. A two-block translation therefore needs a constraint on the reply made at each cut. We use one auxiliary continuation per existential block. A semilattice supplies a canonical reply compatible with all the surviving continuations.
+
+For the three-element flat semilattice with a $01$-stable polymorphism, Zhuk and Martin proved a two-block collapse and membership in $\coNP$ \cite[Lemmas~18--19, pp.~18--19]{zm}.
+
+\begin{theorem}[Semilattice collapse]\label{thm:meet}
+Suppose $B$ has a meet-semilattice polymorphism $\wedge$ and a binary polymorphism $s$. Write $y\le x$ for $x\wedge y=y$. If some $a\in D$ satisfies
+\[
+        s(x,a)=x,\qquad y\le x\ \Longrightarrow\ s(x,y)=y,
+        \tag{1}\label{eq:default}
+\]
+the least feasible reply on the default continuation is a winning strategy exactly when the full game is true. Arc consistency decides the pinned CSP, and $\QC(B)\in\coNP$. There is an order-independent copying reduction to two-block fullness over $B$ with $O(|\Phi|^2)$ incidence size. It needs no pin in the target signature.
+\end{theorem}
+
+\begin{proof}
+First consider a CSP instance with any fixed coordinates pinned. For each occurrence of a relation, retain only the table rows respecting repeated variables, and regard the resulting table as a relation on its distinct scope. It is closed under meet. Treat a false nullary atom as immediate failure. Start with the allowed domain at every variable. Repeatedly delete values which, in some incident atom, have no supporting tuple using currently allowed values throughout that scope. Simultaneous deletion intersects the current domains with projections of the restricted tables. Restriction, projection and intersection preserve meet closure. All global solutions survive. At most $|D|$ deletions per variable are possible, and each scan costs polynomial time for the fixed signature.
+
+If a domain is empty there is no solution. Otherwise let $d_v$ be the meet of its surviving values. This value survives. For each variable in an atom, choose a supporting row taking its value $d_v$ there. The meet of those rows belongs to the table. At every position one of its entries is the minimum and all other entries dominate that minimum, so its value is $d_v$. Thus the minima solve every atom simultaneously. This also gives a bounded-width algorithm in the usual local-consistency sense.
+
+At a history just before an existential block $Y$, let $S$ consist of those $Y$-tuples that extend the past to a solution when every later universal is fixed at $a$. All later existential variables are free in this test. For a block of width zero, make one feasibility test on the default continuation to decide whether $S=\{()\}$ or $S=\varnothing$. If $S$ is empty the default continuation already defeats the player. Otherwise $S$ is finite and meet-closed, and $g=\bigwedge S$ belongs to $S$. One pinned CSP test per candidate coordinate value determines every coordinate projection of $S$, whose minima form $g$. This construction also applies to an initial existential block.
+
+Suppose a winning strategy plays $w$ at this history. Then $w\in S$ and $g\le w$. Choose once at this history a full default solution $t$ with $t_Y=g$. For each future play of the winning strategy, apply $s$ coordinatewise to its full solution as first argument and $t$ as second. Earlier entries agree and $s$ is idempotent by \eqref{eq:default}. Each actual future universal $x$ is retained by $s(x,a)=x$. The reply on $Y$ becomes $s(w,g)=g$ coordinatewise. Each later reply is obtained from a causal reply and fixed data. Preservation gives a winning continuation after $g$. Induction through the prefix proves the greedy equivalence. To certify a loss, supply a sequence of universal moves, execute the greedy algorithm and test the final matrix. The length of this certificate and the time to check it are polynomial.
+
+For the translation let $z$ be a fresh universal variable. Use a main copy of the matrix and, for every existential block $Y$, a copy with a cut immediately after $Y$. In the cut copy leave the whole prefix through $Y$ shared with the main copy, replace all subsequent universals by $z$, and give each subsequent existential a private name indexed by the cut. Quantify all actual universals and $z$ first, and all remaining variables existentially. A winning strategy on the original input supplies the main play and each cut play by continuing with the value of $z$. The shared replies agree. This direction works for \emph{every} value of $z$.
+
+For the converse set $z=a$. Fix an actual universal row and witnesses to the copies. At the first existential cut the main reply $w$ belongs to $S$ by the cut copy. Transform the main solution and every later cut solution by $s(-,t)$ using the default witness for $g$ above. They retain their respective universal entries, have the same earlier history, and now agree on $g$ at $Y$. A variable shared by surviving copies was transformed using the same coordinate of $t$ in every copy. The consumed cut can be discarded. Iteration yields a main solution with the greedy replies. As each such reply depends only on the past, the separate argument on every row proves one winning strategy. The argument for a final universal block simply tests the main matrix.
+
+With $b$ blocks and $a_0$ matrix atoms the translation uses at most $(b+1)a_0$ atoms. It uses at most one private copy of each variable per cut. Membership of a name in a copy and its sharing pattern use only the original incidences, quantifier types and comparisons of blocks. They define a first-order (FO) copying interpretation. Use the first block as the index for the fixed tag naming $z$. If there are no blocks, copy the nullary atoms directly and omit $z$ and the cuts. In particular the completely empty incidence structure maps to the empty, true instance. This proves the asserted size and order independence.
+\end{proof}
+
+\paragraph{Two flat specializations.}
+On $K\cup\{*\}$ put $x\wedge_* y=x$ if $x=y$, and $*$ otherwise. Set $p(x,y)=x$ if $y\in K$, and $p(x,*)=*$. Every $a\in K$ is a right identity for $p$. The only elements below $x$ are $x$ and $*$, giving \eqref{eq:default}. More generally, for distinct $a,c$ put
+\[
+     s_{a,c}(x,y)=
+     \begin{cases}x&x=y\text{ or }y=a,\\c&\text{otherwise}.\end{cases}
+\]
+The flat meet with bottom $c$ is the term $s_{a,c}(x,s_{a,c}(y,x))$. Indeed it returns $x$ on the diagonal and $c$ off it, also when $x$ or $y$ equals $a$. Since $s_{a,c}(x,c)=c$, this one polymorphism suffices for Theorem~\ref{thm:meet}.
+
+\section{Wildcard gate tables represent circuit identities}\label{sec:bridge}
+The graph of an ordinary operation forces every wire value and thereby represents an acyclic circuit. An arbitrary pp instance can feed a gate back into itself or impose two different definitions on one wire. Simply reading such a matrix as a circuit would therefore miss instances of the decision problem. A wildcard lets every unforced component have a canonical completion.
+
+Fix a finite algebra $\A=(K;(F)_{F\in\Sigma})$, $|K|\ge2$, with a fixed finite operation signature $\Sigma$. Circuits are directed acyclic graphs with input ports, constants in $K$, wire copies, and gates from $\Sigma$. References and designated outputs may be reused. A list of pairs of references $(t_i,u_i)$ on a shared graph represents the assertion $\forall x\ \bigwedge_i t_i(x)=u_i(x)$. Write $\CE^\land(\A)$ for validity of such lists and $\CE(\A)$ for the one-pair problem. Treat a nullary gate as a fixed constant. The template $W(\A)$ has carrier $K\cup\{*\}$, all singleton relations, and the table
+\[
+  G_F(\bar x,z)\quad\Longleftrightarrow\quad
+     (\exists i\ x_i=*)\ \lor\ \bigl(\bar x\in K^{\mathrm{arity}(F)}
+                                      \ \land\ z=F(\bar x)\bigr)
+       \tag{2}\label{eq:gate}
+\]
+for each $F$. Only an input wildcard frees the output.
+
+\begin{theorem}[Exact representation]\label{thm:bridge}
+The template $W(\A)$ has bounded-width pinned CSP. Its full QCSP belongs to $\coNP$ and satisfies
+\[
+             \QC(W(\A))\ \teq\ \CE^\land(\A).
+\]
+The circuit-to-game map has linear incidence size. If addition and difference of an Abelian group on $K$ have fixed circuits over $\A$, then $\QC(W(\A))\teq\CE(\A)$. This includes an algebra with an Abelian group addition among its operations.
+\end{theorem}
+
+\begin{proof}
+Both $\wedge_*$ and $p$ preserve \eqref{eq:gate}. For $\wedge_*$, an entirely ordinary combined input requires agreement in every input position, forcing equal output values. For $p$, an entirely ordinary combined input requires both input tuples to be ordinary. The combined input is the first one and the ordinary second output makes $p$ retain the first output. Both operations are idempotent, so Theorem~\ref{thm:meet} gives the two algorithmic upper bounds. In particular the flat meet gives weak near-unanimity terms of every arity at least three.
+
+\emph{From identities to a game.} Take one universal per input port and one existential per gate. Emit its table atom, a pin for a constant gate, or an equality for a copy gate. For every output pair emit an equality. On ordinary inputs each existential value is forced by the acyclic evaluation, and a row extends precisely when all the comparisons agree. Every row in $(K\cup\{*\})^m$ is the meet of two ordinary refinements obtained by keeping its ordinary coordinates and filling its wildcard positions with two distinct fixed values, one for each refinement. A full ordinary projection is therefore full on the entire domain. The construction has exactly $g+\ell$ atoms for $g$ gates and $\ell$ output pairs. Fan-out uses a shared variable.
+
+\emph{From a game to identities.} Apply Theorem~\ref{thm:meet}. For its output write $U$ for the outer variables, $E$ for the inner ones, and let $\psi$ be the matrix. By the same two-refinement argument fullness is equivalent to extension of each ordinary assignment to $U$. We now compile the extension test on each such assignment, with the same circuit and list for all assignments.
+
+An equality $x=y$ may be handled internally by the two implications $G_{\id}(x,y)$ and $G_{\id}(y,x)$. If exactly one endpoint is ordinary its outgoing implication forbids the other endpoint from being $*$, and if both are ordinary it enforces agreement. Two stars satisfy both. Thus the conjunction is equality on the entire domain. In a circuit an identity gate is just a wire. This convention requires no additional basic relation on the original template.
+
+Give each $u\in U$ its formal ordinary input. Each ordinary pin gives its variable another source, the indicated constant. Mark the variables with sources, choosing one defining reference per variable and recording equality with all its other sources. Repeatedly mark any unmarked output of a gate all of whose inputs are marked. Give that output a new defining node on the references already chosen. This also marks the output of a nullary gate. Marking terminates within $|U|+|E|$ additions. After termination emit a comparison for \emph{every} gate all of whose inputs are marked, equating its computed value to the output's defining reference. A marked variable pinned to $*$ gives a fixed contradictory pair of distinct constants. An empty list of comparisons is permitted.
+
+Fix an ordinary row $x$. In any solution, induction on the first marking proves that every marked variable has the value of its chosen reference at $x$. Hence every recorded comparison holds. Conversely, if they all hold, assign each marked variable that value and assign $*$ everywhere else. Every gate with marked inputs has its correct output, and every other gate is freed by at least one input. The sources enforce all ordinary pins, and each wildcard pin is satisfied on an unmarked variable. This proves equivalence on each ordinary row and hence on the original full game. It includes reached cycles, which acquire consistency comparisons, and unreached cycles, which admit the all-wildcard filling. Repeated inputs use the same reference throughout. Opposing pins are detected even on a variable outside every gate.
+
+With $u$ outer variables, $e$ inner variables and $a_0$ atoms in the two-block matrix $\psi$ after prefix collapse, the shared implementation has at most $u+e+6a_0$ nodes and $3a_0$ comparisons. For these bounds, replace each atom by at most two propagation rules, reserve at most one defining record per marked variable, and allow two records per rule (one for each side of a final check) and two per atom for pins or a constant contradiction. Each rule gives at most one comparison and each atom at most one further pin check. Fixed-arity scans, tables of predecessor references, and appending output records implement the maps in polynomial time. Unfolding the nodes into trees could lose this bound.
+
+\emph{One Abelian identity.} Write $d_i=t_i-u_i$ and evaluate each $d_i$ at the all-zero input. A nonzero value falsifies the whole list and gives a fixed false output. Otherwise use disjoint input tuples $x^{(i)}$ and output the identity
+\[
+                         \sum_{i=1}^{\ell}d_i(x^{(i)})=0 .
+\]
+At the zero input every summand vanishes. Varying just the $i$th tuple isolates $d_i$, proving the converse implication. The empty sum is zero. At most $\ell$ copies of the shared graph and $O(\ell+1)$ fixed-size circuits suffice. For a finite group, inverse uses a fixed number of additions, so an addition gate and constants supply difference as required.
+\end{proof}
+
+For example, in $G_F(u,v)\land G_F(v,u)$ with $u$ universal and $F$ unary, marking $v$ from $u$ leaves the test $F(F(u))=u$. In a disconnected copy of the same cycle with two existential variables and no ordinary sources, a pair of wildcards always suffices. The distinction is relevant even when all gates have arity one.
+
+\section{Six elements and an ascending hierarchy}\label{sec:layers}
+
+For adjacent distinct primes $p_1,\ldots,p_h$, let $D[p_1,\ldots,p_h]$ be the algebra on $\prod_{j=1}^h\FF_{p_j}$ with addition, projection $e_j$ onto axis $j$ (all other entries set to zero), and the transfer
+\[
+              v_j(x)=\mathbf e_j[\,x_{j+1}\ne0\,],\qquad 1\le j<h ,
+\]
+where $\mathbf e_j$ is the $j$th unit vector. We include inverse, a fixed addition term. Let $D_h$ use the alternating sequence $2,3,2,3,\ldots$ of length $h$, and put $L_h=\QC(W(D_h))$. The twelve elements of $D_3$ and the wildcard give the thirteen elements of $W(D_3)$. To obtain a smaller template retain only
+\[
+              K_3=\{000,100,010,020,001\}.
+\]
+On $K_h=\bigcup_j e_jD_h$ take the three operations $e_j(x)$, $e_j(x+y)$ and $-e_j(x)$ for every $1\le j\le h$, together with the transfers $v_j$ for $1\le j<h$. These operations close on $K_h$. Write $\E_h$ for the resulting algebra, $\E=\E_3$ and $B_3=W(\E)$. The five axis points and the wildcard give $B_3$ six elements, with eleven gate tables and six pins. Full group addition need not preserve the axes.
+
+\begin{theorem}[Intermediate templates and separated degrees]\label{thm:intermediate}
+Unconditionally $\QC(B_3)\in\coNP$ and $\CE(D_3)\many\QC(B_3)$. Under ETH the latter QCSP is outside $\Pclass$. Under SESH it has a deterministic $2^{O((\log N)^3)}$ algorithm. Under both hypotheses it is neither NP-hard nor coNP-hard under polynomial-time Turing reductions.
+
+For each fixed odd $h\ge3$ there are unconditional many-one reductions $L_h\many L_{h+2}$. Under ETH and SESH,
+\[
+      \Pclass\ \strict\ L_3\ \strict\ L_5\ \strict\ L_7\ \strict\ \cdots,
+      \qquad L_h\ \strict\ \overline{\mathsf{3SAT}}\quad(h=3,5,\ldots).
+\]
+The axis templates $B_h^+$ defined below have size $2+\lfloor3h/2\rfloor$, with $B_3^+=B_3$. They also admit unconditional upward many-one reductions, and under ETH and SESH their degrees satisfy
+\[
+  \Pclass\ \strict\ \QC(B_3^+)\ \strict\ \QC(B_5^+)\ \strict\ \QC(B_7^+)\ \strict\ \cdots,
+  \qquad \QC(B_h^+)\ \strict\ \overline{\mathsf{3SAT}} .
+\]
+All these pinned CSPs have bounded width.
+\end{theorem}
+
+\subsection{The circuit estimates and their scope}
+ETH asserts a positive exponential lower exponent in the number of variables for deterministic 3-SAT. We use its sparse form at bounded clause density, which follows from the sparsification lemma \cite{ipz}. SESH in \cite[p.~4]{ikk} concerns unbounded-fan-in modular counting gates, with one specified prime on each of $h>1$ layers. For fixed layer primes, circuits computing Boolean $\mathrm{AND}_n$ require size $2^{\Omega(n^{1/(h-1)})}$. The restriction to a single prime on a layer matters.
+
+Write $\lambda(N)=1+\lfloor\log(1+N)\rfloor$. For each fixed $h\ge3$ we use the following estimates from Idziak, Kawa{\l}ek and Krzaczkowski (IKK). Under ETH, $\CE(D_h)$ has no deterministic $2^{o(\lambda(N)^{h-1})}$ algorithm \cite[Theorem~1.1, p.~3, and \S3.2]{ikk}. Under SESH, its deterministic and randomized upper bounds are $2^{O(\lambda(N)^h)}$ and $2^{O(\lambda(N)^{h-1})}$, respectively \cite[Theorems~1.2--1.3, p.~4]{ikk}. The proof in \cite[\S3.3, pp.~14--16]{ikk} gives a more specific consequence than a decision algorithm. For some constant $c$ depending on the fixed algebra, every satisfiable equation between two references in an $m$-input, $g$-gate circuit has a solution supported on at most
+\[
+                       c\lfloor\log(2+m+g)\rfloor^{h-1}
+                       \tag{3}\label{eq:sparse}
+\]
+nonzero inputs. Indeed the successive coordinate sparsifications in that argument bound the nonzero entries of coordinate $j$ by $O((\log(2+m+g))^{j-1})$. Summing over the fixed number of coordinates gives \eqref{eq:sparse}, with $c$ enlarged for small instances. Two references can be subtracted with constant overhead. For fixed signature and height the circuit and bit sizes are polynomially related. Replacing $N$ by a polynomial changes only constants in these exponents.
+
+For clarity, the algebraic simulation used in these estimates has a direct proof. It also specifies precisely what the formalization proves about modular circuits. Label the $m$ inputs and $g$ gates by $r=m+g$ references. For each reference $u$ and layer $j$, store coefficients modulo $p_j$ so that its value is
+\[
+ V_{ju}=a_{ju}+\sum_{i=1}^m b_{jui}x_{ij}
+              +\sum_{v=1}^r c_{juv}[V_{j+1,v}\ne0].
+              \tag{4}\label{eq:canonical}
+\]
+At the top the last sum is zero. This is a descending evaluation in the layer index, even if $u$ and $v$ are equal. To construct the coefficients, process the original DAG in topological order separately at each layer. An input selects its own coordinate. A constant supplies the bias, a wire copies a row, and addition and negation act on coefficient rows modulo $p_j$. Projection retains the indicated layer and zeros the others. A transfer into layer $j$ selects precisely the indicator port of its argument one layer higher and has zero rows at all other layers. These identities prove \eqref{eq:canonical} first against actual higher-layer values by gate induction, then against the recursively evaluated bank by descending layer induction. The dense bank stores exactly $hr(1+m+r)$ residues. Expanding a row into a tree of these affine forms has size at most $(m+r+1)(r+1)^{h-j}$ when counting affine entries throughout the tree. Indeed the top stores $1+m+r$ entries (including zero or unused ports), and a descent adds at most $1+m+r$ local entries and at most $r$ subtrees. This is polynomial for fixed height.
+
+For $j<k$, restrict all inputs to $\{0,\mathbf e_k\}$. Above $k$ every row is constant and can be evaluated once on zero inputs. At $k$ the tests $[V_{ku}\ne0]$ are single $\mathrm{MOD}_{p_k}$ gates on the input bits with frozen bias and upper indicators. At the next lower layer the direct input coordinates vanish, so \eqref{eq:canonical} computes every new indicator from the preceding indicators by a $\mathrm{MOD}_{p_{k-1}}$ gate. Continue through $j+1$. These $k-j$ layers compute the bit represented by $v_j(e_{j+1}u)$ at every output. A residue coefficient is implemented by that many copies of a wire and a constant by a shifted acceptance set. This is the simulation of \cite[Fact~3.1, p.~11]{ikk}. At most $k-j$ bank layers are read, so their coefficient count is bounded by $hr(1+m+r)$. In an expanded canonical expression the construction uses only a constant number of wires per coefficient occurrence at fixed primes, giving the linear bound in that expression's size used by IKK. Deducing \eqref{eq:sparse} from SESH uses the further argument in their \S3.3.
+
+\subsection{Restricting inputs to axes}
+The axis algebra $\E_3$ is a subalgebra of a derived reduct of $D_3$, obtained by restricting its projections, projected sums and inverses, and transfers to the axes. Extending all of its operations to the product gives a natural candidate for testing its identities. A one-variable example shows exactly where that procedure fails. In the first axis consider
+\[
+ M(x)=v_1(e_2(x)+v_2(x))+v_1(x)+v_1(v_2(x)).
+\]
+Each sum is between values on one axis, so it uses the available axis sum. If $x_3=0$, the last summand vanishes and the first two cancel. If $x_2=0$, the middle summand vanishes and the outer two cancel. This covers all five elements of $K_3$. At $x=(0,1,1)$ the three first-coordinate summands are $1,1,1$, giving $1$ in $\FF_2$. Thus $M=0$ is an axis identity with a mixed-coordinate ambient counterexample.
+
+\begin{lemma}[Two directions of axis transfer]\label{lem:axis}
+A single identity over $D_h$ reduces to a list of $h$ identities over $\E_h$ of linear size at fixed $h$. Conversely, assume \eqref{eq:sparse}. Every failed identity over $\E_h$ on $m$ inputs and $g$ shared gates has an axis counterexample supported on $O((\log(2+m+g))^{h-1})$ entries.
+\end{lemma}
+\begin{proof}
+Represent each product input $x_i$ by independent axis inputs $y_{i1},\ldots,y_{ih}$, reading $e_j(y_{ij})$ in lane $j$. All product assignments occur since one may set $y_{ij}=e_j(x_i)$. Build one wire per lane of each gate. Addition and inverse use the corresponding axis sum and negative. A projection copies its lane and zeros the others. A transfer $v_j$ reads lane $j+1$ and writes only lane $j$. Constants split into their axis components. Induction gives precisely the coordinates of the ambient value. Compare each output lane, projecting free references onto their lane where necessary. With uniform lane records the compiled list has $hg+2h$ gates and $h$ pairs. Theorem~\ref{thm:bridge} turns the list into a game.
+
+For the other direction choose a failing axis assignment $x$. For each input fix an axis $a_i$ containing $x_i$, also selecting any axis for zero. Translate each axis operation to its displayed ambient term, sharing the original gate outputs, and call the resulting outputs $\widetilde t,\widetilde u$. Put $d=\widetilde t(x)-\widetilde u(x)\ne0$. The ambient equation
+\[
+       (\widetilde t-\widetilde u)(e_{a_1}y_1,\ldots,e_{a_m}y_m)=d
+       \tag{5}\label{eq:transfer}
+\]
+is satisfiable at $y=x$. Projecting each input, using two records per gate (padding with copies), and forming the difference and target constant takes $m+2g+3$ gates. Apply \eqref{eq:sparse} to \eqref{eq:transfer}. Project the resulting solution onto the specified axes. Projection introduces no new nonzero position. Since every translated gate agrees there with its axis operation, the outputs on that sparse axis row still differ by $d$. In particular they differ. The implication from a support-$w$ solution of \eqref{eq:transfer} to a support-at-most-$w$ counterexample uses only $d\ne0$ and is unconditional.
+
+The last hypothesis is necessary. Take the reflexive identity $t=t$ and $d=0$. For any axes the all-zero ambient assignment solves \eqref{eq:transfer} with support zero, whereas no axis assignment falsifies the identity.
+\end{proof}
+
+\paragraph{The six-element search.}
+By Lemma~\ref{lem:axis} and Theorem~\ref{thm:bridge}, $\CE(D_3)\many\QC(B_3)\in\coNP$. The IKK lower bound with $h=3$ excludes polynomial time under ETH. On unordered structures, model checking each fixed finitary rank-logic sentence has polynomial data complexity \cite{fpr}. Fixed points range over polynomial-size relations, and the finitely many rank operators use polynomial-size matrices over fixed fields. Thus ETH alone excludes every such $\FPR_\Omega$ definition.
+
+For the upper bound, compile the whole prefix to one list with $m$ ordinary input ports and $g$ shared gates. If the list fails, one of its pairs fails. The preceding proof and \eqref{eq:sparse} give a failing row with support at most $w=c\lfloor\log(5+2m+2g)\rfloor^2$. The axes used in that existence proof depend on the unknown witness. Given $w$, the algorithm enumerates sparse rows \emph{directly on the five-element set}, evaluating the shared circuit and every output comparison on each row.
+
+Here is an explicit bound for the word encoding of Section~\ref{sec:formal}. With $V$ original variables, $b$ blocks and $a_0$ atoms, put $n=2+V+b+a_0$. Numbering the copies allows $m=V+1$ input ports, at most $(b+1)V$ witness slots, and at most $(b+1)a_0$ atoms. Consequently
+\[
+        g\le m+(b+1)V+6(b+1)a_0,\qquad 5+2m+2g\le24n^2.
+\]
+Begin with the zero tuple and perform $w$ edits, each a no-op or a choice of one of $m$ positions and one of five values. This enumerates every row of support at most $w$, possibly with repetitions. For $l=1+\lfloor\log n\rfloor$ we have $1+5m\le2^{4l}$ and $\lfloor\log(5+2m+2g)\rfloor\le7l$. For a well-formed $N$-bit word the encoding gives $n\le N$. The number of edit sequences is therefore bounded by
+\[
+                (1+5m)^w\ \le\ 2^{196c(1+\lfloor\log(1+N)\rfloor)^3}
+                \tag{6}\label{eq:count}
+\]
+for every valid input. On a malformed word the parser rejects immediately and the count is one, also within this bound. Enumeration by an edit counter and evaluation of a DAG take polynomial work per candidate. This proves the deterministic cubic-log upper bound under SESH.
+
+If $\mathsf{3SAT}$ or its complement reduced to this language by a polynomial-time oracle machine, simulate its at most $N^{O(1)}$ queries of length at most $N^{O(1)}$. Simulating the answers in their adaptive order takes $2^{O(\lambda(N)^3)}$ time. Complementing a deterministic answer costs one bit flip. On sparse 3-CNFs with $n_0$ variables this is $2^{o(n_0)}$, even with unary variable indices. ETH excludes it. This proves both non-hardness statements for $B_3$ and hence their many-one versions.
+
+Zhuk and Martin proved an unconditional exponential lower bound for pp definitions of $\tau_m$ over bounded-arity three-element languages preserved by $f_{0,2}$ \cite[Corollary~39, p.~31]{zm}. On the six-element axis template, sparse circuit witnesses give the following bound.
+
+\begin{corollary}[Exact pp presentations]\label{cor:tau}
+Assume \eqref{eq:sparse} at height three with constant $c$. Let $\alpha,\beta$ be proper subsets covering $B_3$. On $m$ disjoint triples define $\tau_m$ to hold when some triple is entirely in $\alpha$ or entirely in $\beta$. For any pp formula $\phi$ defining this exact relation, write $s=2+3m+e+a_0$ for its size, with $e$ existential variables and $a_0$ atoms. For every integer $r\ge0$,
+\[
+                         c(r+4)^2<m \quad\Longrightarrow\quad 2^r\le s .
+\]
+In particular, under SESH such definitions, whenever they exist, have size $2^{\Omega(\sqrt m)}$.
+\end{corollary}
+\begin{proof}
+Choose a value outside each member of the cover and put both values in every triple. This gives a missing row. The marking compiler on the pp presentation itself has the $3m$ terminals as inputs and $g\le 3m+e+6a_0$ nodes. The two-refinement argument gives a missing ordinary row, and the sparse transfer supplies one with support at most $c\lfloor\log(5+6m+2g)\rfloor^2$. The zero axis value belongs to at least one cover member, so an all-zero triple would be accepted. Each of the $m$ triples consequently uses a nonzero entry. Since $5+6m+2g\le16s$, the assumption $s<2^r$ gives $m\le c(r+4)^2$, a contradiction. Here exactness of the projected relation ensures that the sparse ordinary witness also fails the specified cover test.
+\end{proof}
+
+\paragraph{A hypothesis on just one algebra.}
+For intermediacy of $B_3$, SESH can be replaced, still assuming ETH, by the instance of Kompatscher's Conjecture~1 for $D_3$. It requires size $2^{\Omega(k^\epsilon)}$ for every nonconstant $k$-ary absorbing circuit, for some fixed $\epsilon>0$ \cite[p.~3]{kom}. Choose a minimum-support failing row of an axis identity. If the support is zero we have already found it. Otherwise set all off-support arguments to zero and project the remaining $k$ arguments to their witness axes in the translated difference circuit. This circuit is nonzero at the witness and returns zero whenever any argument is zero, since the resulting axis row has smaller support. It is therefore nonconstant and zero-absorbing. Its polynomial size bounds $k$ by $O(\lambda(N)^{1/\epsilon})$. Enumerating these supports gives quasipolynomial time, and the preceding ETH argument applies. The local hypothesis supplies no specified cubic exponent.
+
+\subsection{Retractions and separated time exponents}
+A larger carrier can invalidate an identity by supplying additional universal inputs. Even if the first $h$ coordinates are computed correctly, two lifted outputs can differ in the new coordinates. We force the comparison to see exactly the old coordinates.
+
+Let $\rho:D_{h+2}\to D_h$ truncate the last two entries and $\iota:D_h\to D_{h+2}$ append zeros. Lift the old operations with their original indices and pad constants. Gate induction gives $\rho(t^\uparrow(y))=t(\rho y)$, including when $t$ is a bare input. The term that successively subtracts $e_{h+1}$ and $e_{h+2}$ of the current value computes $\iota\rho$ with six gates. Attaching it to both outputs adds twelve gates to a single identity. Equality of the masked outputs for all $y$ is equivalent to the original identity, since $\rho\iota=\id$. By the single-identity part of Theorem~\ref{thm:bridge} this proves $L_h\many L_{h+2}$ unconditionally.
+
+For the small carriers put $C_3=\varnothing$ and $C_{h+2}=\{h\}\cup C_h$ along the odd heights. Expand $\E_h$ by the unary masks $m_t$, $t\in C_h$, that retain axes $1,\ldots,t$ and send the rest to zero. Define $B_h^+$ to be the wildcard template of this expansion. Its domain size is $2+\sum_{j=1}^h(p_j-1)=2+\lfloor3h/2\rfloor$. Truncation sends a new axis value to zero, and padding is its section. Each lifted old operation, including each old mask, commutes with truncation. In a list of $\ell$ identities append a new mask $m_h$ to both references of every pair. This adds $2\ell$ gates and leaves the number of pairs unchanged. The same row argument proves $\QC(B_h^+)\many\QC(B_{h+2}^+)$ by the list part of the representation theorem. No group operation on the union of axes is required.
+
+Fix $h$. The full-product upper bound follows from IKK Theorem~1.2 and the single-identity compiler. IKK Theorem~1.3 gives the corresponding randomized $2^{O(\lambda(N)^{h-1})}$ bound under SESH. A sampled disagreement rejects a false identity, and a true identity is always accepted. On the axis template the lower reduction of Lemma~\ref{lem:axis} still uses only the original operations. For its upper bound each extra $m_t$ has the fixed ambient term $\sum_{j\le t}e_j(x)$ on axes. The proof of \eqref{eq:transfer} therefore gives an equation of size $O_h(m+g+1)$ also with masks. By \eqref{eq:sparse} support $O_h(\lambda(N)^{h-1})$ suffices, yielding deterministic time $2^{O_h(\lambda(N)^h)}$. The constants here may depend on $h$.
+
+If either height-$h+2$ game reduced by a polynomial-time Turing reduction to its height-$h$ counterpart, composing with its lower reduction would decide $\CE(D_{h+2})$ in time $2^{O(\lambda(N)^h)}$. Polynomial query lengths and query counts preserve this exponent. Since $\lambda(N)^h=o(\lambda(N)^{h+1})$, this contradicts IKK Theorem~1.1 at height $h+2$. The height-three lower bound separates both first degrees from $\Pclass$. Every fixed height is in $\coNP$ by Theorem~\ref{thm:bridge}, and its quasipolynomial upper bound excludes Turing hardness for $\overline{\mathsf{3SAT}}$ by the sparse ETH argument. This completes the proof of Theorem~\ref{thm:intermediate}. Neither chain requires a reduction uniform in the height.
+
+\paragraph{Beyond the alternating-prime family.}
+Kompatscher's Corollary~4 gives a further class of examples \cite[p.~3]{kom}. Let $\A$ be a finite nilpotent Mal'tsev algebra of Fitting length greater than two. Under ETH and the absorbing-circuit conjecture of that paper, $\CE(\A)$ has a quasipolynomial algorithm and lies outside polynomial time. Its single-pair instances reduce to $\QC(W(\A))$. In the other direction decide the polynomial list of identities one at a time, using the quasipolynomial algorithm. The resulting QCSP is $\coNP$-intermediate even for Turing reductions by the same simulation argument. This application needs neither an Abelian group term on $\A$ nor an identification of the absorbing-circuit conjecture with IKK's height-specific SESH.
+
+\section{Two four-element obstructions}\label{sec:obstructions}
+The circuit representation concerns arbitrary input sizes. It is natural to ask whether a few polymorphisms decide tractability, or whether a failed fullness test always has a witness on a small set of columns. The following constructions impose separate obstructions to these two approaches.
+
+\subsection{Simultaneous preservation of three tractability operations}
+For distinct $a,c$ let $s_{a,c}$ be as in Section~\ref{sec:meet}, and put
+\[
+ g_{a,c}(x,y)=
+ \begin{cases}x&x=a\text{ or }y\ne c,\\ c&\text{otherwise},\end{cases}
+ \qquad
+ f_{a,c}(x,y,z)=
+ \begin{cases}x&x=y\text{ or }y=z=a,\\ c&\text{otherwise}.\end{cases}
+\]
+Over a pinned three-element domain, joint preservation by $s_{a,c},g_{a,c}$ for one pair, or preservation by $f_{a,c}$, gives a polynomial-time case of the Zhuk--Martin classification. With four elements the value used as the right identity of $s$ can be made a separate gate signal.
+
+\begin{theorem}[A pinned four-element obstruction]\label{thm:strict}
+There is a four-element pinned template $B^{\mathrm s}$ whose polymorphisms include $s_{a,c},g_{a,c},f_{a,c}$ for the same pair. Its full QCSP is $\coNP$-complete. Every generating set for the $n$th power of its polymorphism algebra contains all $2^n$ Boolean words. More generally for every fixed finite relational $H$ there is a finite pinned template whose full QCSP belongs to $\coNP$ and whose two-block fullness problem admits a many-one reduction from $\overline{\CSP(H)}$.
+\end{theorem}
+\begin{proof}
+Use ordinary bits $0,1$, wildcard $c=2$ and strict marker $a=3$. Lift the positive-arity Boolean functions AND and the indicator of not-all-equal (NAE) by the following rule. At an input containing $a$ the only permitted output is $a$. With $c$ present and $a$ absent every output is permitted. On ordinary inputs the Boolean output is forced. Include the unary relation $P=\{0,c,a\}$ and all pins.
+
+We check preservation for any such lift of an ordinary function. Each of the three operations returns either its first argument or $c$. If the combined inputs contain $a$, a coordinate producing it under $s$ forces $a$ in both original input tuples, and under $f$ it forces $a$ in at least the first two. Their outputs are forced to $a$, giving combined output $a$. Under $g$ it suffices that the first input tuple contains $a$, since $g(a,y)=a$. A combined tuple containing $c$ but no $a$ permits every output.
+
+In the remaining case the combined inputs are ordinary and agree with the first input tuple $x$. For $s$, the second tuple agrees with $x$ except for possible replacements by $a$, so its output is $F(x)$ or $a$. For $g$, the second tuple contains no $c$ and hence its output cannot be $c$. For $f$, either the second tuple is $x$, or at a differing position the second and third tuples both contain $a$, forcing both corresponding outputs to $a$. Each case gives combined output $F(x)$. The first-argument-or-$c$ rule also preserves $P$, and idempotence preserves the pins. Theorem~\ref{thm:meet} applies.
+
+Given a list of triples on a vertex set, use universal vertices, one lifted NAE signal per triple and a chain of lifted ANDs seeded with a pinned $1$. Require the final signal to lie in $P$. On Boolean incident vertices this fails exactly when every triple is properly two-coloured. An incident strict marker propagates up the chain. If an incident wildcard occurs, its triple either already forces $a$ or can choose $a$, which then propagates. Isolated vertices never affect the test. Thus a nonextending row exists exactly when the triple system is two-colourable. The construction has $2+2|E|$ atoms including seed and acceptance, also for the empty list.
+
+For completeness, Boolean 3-SAT reduces to this two-colouring problem with repeated positions allowed. Represent a bit and its negation by vertices $v,\bar v$ and the triple $(v,v,\bar v)$. Choose one reference bit $b$ as false, interchanging all colours if needed. A clause with literal colours $x,y,z$ is equivalent to $\mathrm{NAE}(x,y,z,b)$. Replace this by $\mathrm{NAE}(x,y,t)$ and $\mathrm{NAE}(\bar t,z,b)$ with a fresh complementary pair. When $x=y$ the first triple forces $t=\bar x$, and when $z=b$ the second forces $t=z$. The two requirements conflict exactly when all four colours agree. This proves the required hardness.
+
+To obtain the power lower bound, for $w\in\{0,1\}^n$ replace the triple list by the tests $\mathrm{NAE}(x_i,1-w_i,1-w_i)$, using pins. A Boolean input fails precisely at $w$, and either special marker admits acceptance. The resulting pp relation is therefore $D^n\setminus\{w\}$. A pp relation is a subuniverse for every polymorphism. A generating set omitting $w$ therefore lies in a proper subuniverse. This gives exponentially generated powers (EGP), including when all three operations occur together on the template.
+
+For general $H$ of size at least two, choose distinct signals $0,1$ in its ordinary carrier. Lift each relation's $0/1$ membership indicator, including equality as a binary test, by the same strict-marker rule. A nullary test is simply its forced truth value. Lift the binary conjunction indicator $[x\ne0\land y\ne0]$, pin all elements, and accept every value other than $1$. Fold the indicators of the source atoms with seed $1$. A satisfying ordinary assignment forces rejection, while a violated ordinary atom forces a zero signal when all used inputs are ordinary. Any special value at a used variable can propagate $a$. Every target input extends when the source has no solution. Any source solution gives an ordinary row that fails. The preservation argument and Theorem~\ref{thm:meet} give the upper bound on the entire target. This map again uses $2+2|{\rm atoms}|$ atoms. A one-element source can instead be decided by scanning its atoms, followed by a fixed true or false target instance. The same direct decision applies if an empty source carrier is allowed.
+\end{proof}
+
+\subsection{How many columns can a missing row need?}
+For a two-block pp matrix $\phi$ with terminals $U$ write $R_\phi^B$ for its projected relation. Set $F=D^D$ and define the columns $c_a\in D^F$ by $c_a(h)=h(a)$. In $B^F$ name the columns by pins and take any core retract $T$ fixing these named points. Write $c_s=(c_{s(u)})_{u\in U}$. All input atoms in $\phi$ are in the original signature, including original pins if present.
+
+\begin{theorem}[Colouring holes and column support]\label{thm:colour}
+For every $q\ge2$ there is a $(q+1)$-element pinned flat-meet template, denoted here by $B_q^{\mathrm{col}}$, and a linear-size pp matrix $\phi_G$ for each finite graph $G$. Its missing rows are exactly the proper ordinary $q$-colourings on the incident vertices, with isolated coordinates arbitrary. In the column test one has
+\[
+                   c_s\in R_\phi^T
+                \quad\Longleftrightarrow\quad
+                   \forall h:D\to D,\ h\circ s\in R_\phi^B .
+                   \tag{7}\label{eq:column}
+\]
+If $G$ has an edge and is $q$-colourable, the least number of distinct column labels in a failing row is $\chi(G)$. For $q=3$ the triangle fails fullness although every box on the subalgebra generated by any two columns passes. For $q\ge3$ full QCSP on $B_q^{\mathrm{col}}$ is $\coNP$-complete.
+\end{theorem}
+\begin{proof}
+Use ordinary colours $0,\ldots,q-1$ and the wildcard tables of the three operations
+\[
+ A(x,y)=[x\ne0\land y\ne0],\quad O(x,y)=[x\ne0\lor y\ne0],\quad
+ E(x,y)=[x=y\ne0].
+\]
+The brackets return colour $0$ or $1$. All singleton pins are present. The tables also admit $s_{0,*}$. An ordinary combined input requires the second input row to agree with the first except at positions replaced by $0$. This can preserve the old Boolean output or lower it to $0$, which makes $s_{0,*}$ return the old output. If a combined input is a wildcard it frees the output.
+
+For each edge $ij$ introduce the signals $l_{ij}=O(x_i,x_j)$ and $r_{ij}=E(x_i,x_j)$ using gate atoms. Fold the $l$'s by $A$ with seed $1$ to $L$, and the $r$'s by $O$ with seed $0$ to $R$. Use disjoint internal wires and the last gate $G_A(L,R,L)$. On ordinary incident inputs the last gate tests $L\le R$. It accepts exactly when there is a $00$ edge or an edge with equal nonzero ends. If a wildcard occurs at an incident vertex one can set its affected $r$-signal to $1$ and make all signals Boolean. Then $R=1$ suffices. This proves the raw-row description, including loops, empty edge sets and repeated endpoints. There are $3+4|E(G)|$ atoms. Fullness decides non-$q$-colourability. For $q=3$ use the usual NP-completeness of 3-colourability \cite{gjs}. For $q>3$ join the input to a $(q-3)$-clique. Theorem~\ref{thm:meet} supplies membership.
+
+In the full power, witnesses for $c_s$ project at coordinate $h$ to witnesses for $h\circ s$. Conversely independently select witnesses at every $h$ and assemble the corresponding power tuples. Inclusion of the retract and the retraction fixing all columns transfer witnesses both ways. This proves \eqref{eq:column} for every $\phi$. Consequently $s$ fails just when some relabelling colours the graph properly. That colouring uses at most $|\mathrm{im}(s)|$ colours, proving the lower bound. A minimum colouring itself attains equality, assigning isolated vertices existing colours. In the $q$-clique exactly the injective column tuples fail. The triangle on the four-point template has six missing ordinary rows and $4\cdot3\cdot2=24$ missing column rows.
+
+It remains to check a stronger test, since closing a pair under operations might introduce other possible entries. For every idempotent algebra, every nonempty $S$ and every finite $n$,
+\[
+                         \langle S^n\rangle=\langle S\rangle^n .
+                         \tag{8}\label{eq:power}
+\]
+Projection gives one inclusion. For the other, each desired coordinate belongs to the image of some term on $S$. Given two such terms $t,u$, compose $t$ with independent copies of $u$ in its argument slots. The new image contains the image of $t$, since the image of $u$ contains $S$ by idempotence. It also contains the image of $u$ by giving all slots of $t$ a common output. Iterate over the finitely many coordinates. Use separate preimages for those coordinates under the resulting single term, then transpose them to obtain generators from $S^n$. The null power is immediate.
+
+All triangle triples over a pair $S$ of columns have a repetition and hence pass. The pp relation is invariant under any chosen idempotent polymorphism algebra of the column structure. By \eqref{eq:power} it contains $\langle S\rangle^3$. In particular one can use the polymorphisms after pinning the core points. Three distinct ordinary columns still fail by the identity relabelling in \eqref{eq:column}. Thus generating the pair before testing its box also misses the obstruction.
+\end{proof}
+
+\paragraph{A test for the Taylor decomposition.}
+Zhuk's four alternatives for a finite nontrivial algebra with a chosen special idempotent WNU are binary absorption, a center, a polynomially complete quotient, and a prime cyclic affine quotient \cite[Theorem~5.1]{zhukcsp}. They are statements about the chosen reduct. In a flat meet $\{*\}$ absorbs the carrier, yet the diagonal relation contains $(u,u)$ and excludes $(*,u)$ when $u\ne *$. Producing the perturbed tuple by an absorbing term would require a second suitable solution.
+
+For a fibre test use $D=\FF_2\times\{0,1,*\}$ with ternary operation
+\[
+       w((b,x),(d,y),(e,z))=(b+d+e,\ x\wedge_*y\wedge_*z).
+\]
+It is a WNU and is special since $v\mapsto w(u,u,v)$ is idempotent as a map for each $u$. Name pins, equality of bits, the pullback of the bit addition graph, and the relation
+\[
+              H((b,x),(d,y))\quad\Longleftrightarrow\quad
+                          (x,y)\ne(0,0)\ \lor\ b=d .
+\]
+All these relations are invariant. In particular two flat outputs both equal to $0$ force all three input rows to have flat pair $(0,0)$, so their corresponding bit pairs agree and the bit sums agree. The equal-bit quotient of the WNU reduct is affine. The bit-pair image of $H$ has all four rows, its flat-pair image has all nine, and in each fixed bit-pair fibre both unary flat projections are full. Yet when the bit pair is $(0,1)$ or $(1,0)$ the flat pair $(0,0)$ is absent. Exactly $34$ of $36$ joint rows remain. Even this combination of quotient and fibre tests cannot certify fullness.
+
+\section{Unordered rank logic on the positive branches}\label{sec:rank}
+A polynomial-time reduction may enumerate variables in an arbitrary order. Pulling a formula of rank logic back along such a reduction would import that order into an unordered input. Here the copies can be indexed by individual variables and histories at a bounded set of positions. The semantic point is that a separate restricted game may have its own strategy, while assignments within that one game must respect common histories.
+
+Call an operation \emph{conservative} if its value is always one of its arguments. A conservative template contains all unary relations (a finite basis over which these relations are pp-definable also suffices). Each polymorphism of such a template is conservative. A Taylor operation is idempotent and has, for each argument position $i$, a universally valid equality of two evaluations on words in $x,y$ with $x$ on one side and $y$ on the other at $i$. Thus a Taylor operation on a nonsingleton subuniverse cannot be a projection. A weak near-unanimity operation (WNU) is idempotent and gives the same output at all placements of a single exception among equal inputs.
+
+For a finite Taylor core $C$ write $P(\CSP(C))$ for its set of required prime characteristics. In the notation $S(C)$ of \cite{spectrum}, these are the primes $p$ such that $C$ pp-constructs the template of ternary affine equations over $\FF_p$. A pp-construction permits a pp-power followed by homomorphic equivalence. The cited spectrum theorem says that $\CSP(C)$ is definable in finitary unordered $\FPR_\Omega$ exactly when $P(\CSP(C))\subseteq\Omega$. Its WNU arity criterion says that an $l$-ary WNU exists, $l\ge3$, exactly when no spectrum prime divides $l$. We use these finite-CSP results and their underlying rank-logic dichotomy \cite{rank,spectrum}.
+
+Chen proved bounded collapsibility when every pair is a subalgebra and there is no G-set factor, and polynomial-time tractability for conservative languages in this case \cite[Corollaries~5.24--5.25]{chen}. A conservative Taylor operation satisfies these hypotheses. The refinement below uses one active universal position uniformly over all defaults and gives the copying map explicitly.
+
+\begin{theorem}[Conservative Taylor games]\label{thm:rank}
+For a finite template with a conservative Taylor polymorphism, the full game is won if and only if every restricted game is won in which all universals except at most one are fixed at a common default, for every default. There is an unordered FO copying interpretation into the relational CSP with singleton pins and the named diagonal $\Delta$. For a conservative Taylor template $B$,
+\[
+        \QC(B)\text{ is definable in }\FPR_\Omega
+            \quad\Longleftrightarrow\quad P(\CSP(B))\subseteq\Omega ,
+        \qquad  P(\CSP(B))\subseteq\{2\}.
+\]
+In particular its full QCSP is in polynomial time. The required set is empty exactly when a four-ary WNU exists.
+\end{theorem}
+
+\begin{proof}
+Fix a conservative Taylor polymorphism $t$ of arity $l$. Each nonempty subset $Q\subseteq D$ is closed under $t$. Suppose all the restricted games in the statement are won. We show by induction on $|Q|$ that existential can win against universals ranging throughout $Q$, still using replies in $D$. The singleton case is the constant play.
+
+\emph{The two-element step.} Identify $Q$ with $\{0,1\}$. A term of $t$ on this pair acts as meet, join, majority or minority. These are the idempotent cases of Post's Boolean clone classification \cite{post}. We give a direct proof. If every ternary identification minor of an idempotent Boolean operation $f$ is a projection, choose a smallest set $S$ of positions with $f(1_S)=1$. Such a set exists by idempotence and is nonempty. For $i\in S$, the three parts $\{i\},S\setminus\{i\},[l]\setminus S$ define a projection minor. The output on $(1,1,0)$ forces selection of one of the first two parts. One of these alone must therefore be accepted, so minimality yields $S=\{i\}$. For any word, partition the positions into $\{i\}$, the other ones, and the remaining positions. The minor accepts $(1,0,0)$ and hence selects its first argument. Thus $f$ projects onto $i$. A Taylor restriction consequently has a nonprojective ternary minor $T$.
+
+For completeness there are only $2^6$ idempotent ternary Boolean tables. With $u=T(x,y,z)$, test, in order,
+\[
+ T(x,x,y),\quad T(x,y,x),\quad T(x,y,y),\quad
+ u,\quad T(x,y,u),\quad T(x,u,z),\quad T(u,y,z).
+\]
+Deleting the three projections, the numbers first reaching one of the four required operations at these seven tests are $32,16,8,2,1,1,1$. This finite identity check can be reproduced by inserting each six-bit string between the fixed truth values at $000$ and $111$, evaluating each displayed expression on the eight triples in lexicographic order, and comparing with the truth vectors of $x\land y$, $x\lor y$, $[x+y+z\ge2]$, $x\oplus y\oplus z$. Thus these terms cover all $61$ nonprojections. The chosen term on $D$ remains a polymorphism.
+
+For meet, factor each universal trajectory into the meet of its single-position deviations from the constant $1$ trajectory, one factor per universal position. For join use default $0$. For majority use a winning constant-$1$ trajectory as the third argument, obtaining join on the universal coordinates. For minority use a constant-$0$ trajectory, and sum the single-position deviations from zero by the resulting addition modulo two. Supply the replies to a constant trajectory from its own strategy. If there are no universals there is just the constant game. At each stage a simulated trajectory uses only the actual prefix seen so far. Apply the indicated polymorphisms on $D$ to the replies as well as the universal moves. Closure of the matrix gives a successful causal strategy.
+
+\emph{Three or more elements.} We use the repeated-entry relation of S{\l}upecki \cite[Lemma~4.1]{slupecki}. If $|Q|\ge3$ and $f:Q^l\to Q$ is onto with at least two essential arguments, there are maps $h_i:Q\to Q$, each omitting a value, with
+\[
+                           f(h_1(x),\ldots,h_l(x))=x .
+                           \tag{9}\label{eq:slup}
+\]
+To see this, reserve an essential argument as a column index, and index rows by all the other arguments. The resulting table has a nonconstant row $R$ and at least two distinct rows. Some rectangle has three corners with distinct values. Otherwise any two distinct rows, differing at a column with entries $a,b$, use only $\{a,b\}$ throughout, since an entry outside the pair would supply the three corners. Choose a row different from $R$. Its joint range with $R$ must be exactly the two values of $R$. Applying the same argument to $R$ and each different row bounds the entire range by two, contrary to surjectivity. Now take the three corner inputs as preimages of their three outputs. In every argument at least two of these three inputs agree. Complete to one chosen preimage for each output by surjectivity. Each column of this list of $|Q|$ preimages has a repetition and hence omits a value. Reading the columns as functions gives \eqref{eq:slup}.
+
+For $t|_Q$, idempotence gives surjectivity, and dependence on at most one argument would give a projection. By induction there is a winning strategy on each proper nonempty image $h_i(Q)$. When the actual value is $x$, supply $h_i(x)$ to the $i$th strategy. Apply $t$ to their replies. Equation~\eqref{eq:slup} restores the actual universal choices, and preservation and causality give the desired strategy. The converse implication in the width-one assertion follows by restriction of a winning full strategy.
+
+\emph{Copying the restricted games.} For each default $a$ create a constant-play copy. For each choice of $a$ and active universal position $v$ create a family of $|D|$ matrix copies, one for each possible value of $v$. Pin the universal positions and identify copies of an existential variable precisely when their restricted histories through its preceding universal blocks agree. An existential before $v$ therefore has a single shared name. Different restricted games have private witnesses. A solution is exactly a choice of legal strategies for all the restricted games. The names use fixed tags, a variable and an optional active position, and sharing is tested by a block comparison. This is an unordered FO interpretation using disjoint copies.
+
+With $d=|D|$, prefix width $V$ and $a_0$ atoms, the formal pinned presentation uses at most $d^2(V+1)a_0$ matrix atoms with constants substituted. Use the first block to index $d$ tagged listing variables, one pinned to each value. For a conservative basis without named pins, substitute their fixed pp definitions with private witnesses. Emit equalities, including those in the definitions, as diagonal facts. If the prefix has no blocks, output just the nullary facts on the empty variable set, omitting the listing variables. The reverse map reads the facts as an all-existential conjunction, using equality for diagonal facts. On an empty relational universe only the nullary facts need to be tested. Consequently the full game and its CSP have identical definability for every $\Omega$.
+
+\emph{Which primes can occur?} A term of a conservative algebra remains conservative on every subalgebra and quotient, by lifting the inputs to representatives. In a $p$-affine section the heap operation $x-y+z$ is a term of the section. For odd $p$ and nonzero $u$, its value at $(0,u,0)$ is $-u$, outside the arguments. In characteristic two, if the dimension is at least two, independent $u,v$ give $u+v$ at $(0,u,v)$, again a contradiction. Consequently every nontrivial affine section of this kind has order two. To justify the use of sections here, apply the fixed-arity theorem of Zhuk \cite[Theorem~4.13]{strong} to the idempotent algebra generated by a Taylor polymorphism if a specified WNU arity is absent from the full clone. It gives an essentially unary nontrivial section or a $p$-affine section for a prime dividing the arity. Taylor identities pass to sections and exclude the essentially unary case. For a required odd prime $p$, arity $p^2$ would be absent by the spectrum criterion, forcing just such an impossible odd affine section. Hence only $2$ can be required. Applying the arity criterion at four detects it. The finite-CSP spectrum theorem now proves the displayed equivalence, and polynomial-time model checking gives the complexity claim. In the empty-spectrum case bounded width gives a least fixed-point definition.
+\end{proof}
+
+\paragraph{Bounded collapsibility and missing pins.}
+More generally fix $k$ and a nonempty set of sources. Suppose full truth is equivalent to winning each restricted game with all but at most $k$ chosen universal positions fixed to one source value. This is full-game $k$-collapsibility from the given sources. For a pinned template the preceding interpretation works with ordered tuples of $r\le k$ distinct active variables, all assignments to these $r$ slots, and a fixed dummy in unseen history slots. Taking all enumerations avoids selecting an order. The $O_{B,k}((1+V)^k)$ copies, the atom incidences and the sharing predicates are FO-definable. As above, copy equalities as diagonal facts and handle a block-free input by copying its nullary facts. All-existential sentences give the reverse interpretation. Thus any fixed collapse bound, including Chen's in the conservative case, suffices for definability transfer.
+
+Without named pins, use instead the column template $K_B=(B^{D^D};(\{c_a\})_{a\in D})$ of Section~\ref{sec:obstructions}, with original relations interpreted in the power and the diagonal named on the target. Pin each simulated universal to its indicated column. Given an unrestricted winning strategy, at coordinate $h$ play it on the $h$-relabelled restricted histories. Equal prefixes stay equal under $h$, so the sharing constraints are met. Conversely, evaluation at $h=\id$ supplies winning strategies on each required restricted game. To reduce $\CSP(K_B)$ back to $\QC(B)$, introduce outer universals $z_a$, one per column, replace a column pin on $x$ by $x=z_a$, read diagonal facts as equalities, and existentially quantify all original CSP variables. The assignments to the $z_a$ index exactly the coordinates of the power, proving equivalence, also with conflicting pins. Passing to its column-fixing core preserves the CSP. This gives exact transfer of the finite-CSP spectrum on a Taylor column core. For arbitrary PGP templates Zhuk gives a polynomial-time reduction \cite{pgp}. Here bounded full-game collapsibility supplies the FO interpretation.
+
+\paragraph{Three-element pinned tractable cases.}
+For the PGP/WNU case of \cite[Theorem~6]{zm}, the switchable three-element Taylor case admits bounded collapsibility for the finite language, by Carvalho, Madelaine, Martin and Zhuk \cite[especially \S4, Theorem~53 for nonprojective gap algebras]{cmmz}. Thus the ordinary pinned spectrum transfers. On the remaining tractable EGP branches one obtains an unordered least fixed-point definition. Relabel $a=0,c=2$. In clause (5) both $s_{0,2},g_{0,2}$ are available. In clause (6), $s_{0,2}(x,y)=f_{0,2}(x,y,y)$. Theorem~\ref{thm:meet} puts both branches in two blocks. In clause (5) the fixed pp base from \cite[Theorem~29 and Corollary~32]{zm} permits use of their algorithm Solve1, including equality via two opposite diagonal Boolean AND gates. Fixed pp substitution uses fresh trailing witnesses. In clause (6) use their Solve2 on the original finite signature.
+
+For precision about definability, Solve1 tests the constant zero and one rows and all rows with a single one. For an existential marker $y$ and a universal position $i$, let $D_{iy}$ be the possible pinned values of $y$ on the all-one row changed to zero at $i$. Check nonemptiness and test, for each $y$, the row whose $i$th bit is $[D_{iy}\ne\{1\}]$. Solve2 tests the all-zero and single-one rows. It computes $D_{iy}$ on the all-$2$ row changed to zero at $i$, checks nonemptiness, and assigns to $y$ the positions $i$ with $D_{iy}=\{0\}$. An outer variable has its own singleton position. For every atom test the union of the position sets of each subset of its argument slots as a Boolean row. There are constantly many subsets per atom. All feasible-value predicates and final row tests are parameterized pinned semilattice CSP tests. Arc consistency is expressible by a least fixed point deleting unsupported variable--value pairs, with a fixed tag for each value. Substituting these formulas a fixed number of times defines both algorithms without ordering the positions. Correctness of the selected rows uses specifically Zhuk--Martin's Lemmas~30 and~40 \cite[pp.~28, 31--32]{zm}. The three-element and pin assumptions are used by the corresponding classification.
+
+\section{Formal verification and reproducibility}\label{sec:formal}
+The Lean 4.35.0 development checks the finite game and circuit constructions as theorems about arbitrary inputs. For the complexity consequences it checks implications whose hypotheses include the relevant time bounds. One can therefore audit the semantic reductions separately from the algorithms realizing them on binary strings.
+
+In \lean{WildcardBridge.lean} the output occupies slot zero. For each gate arity $r$, the fixed coordinate permutation $(z,x_1,\ldots,x_r)\mapsto(x_1,\ldots,x_r,z)$ gives the table in \eqref{eq:gate}.
+
+\paragraph{The two machine-level implications.}
+A word is a list of bits. The encoders for sentences and shared DAGs have inverse parsers on their images. They prefix a validity bit and reject trailing data and noncanonical encodings. Invalid words are outside the decision languages and are sent to an invalid word by the reduction maps. A valid losing game over $k$ ordinary elements has a certificate of at most $1+kN$ bits, obtained by writing one ordinary value per input of the compiled circuit. The certificate verifier parses and checks that row. A malformed instance has the empty losing certificate.
+
+The model charges for copying an oracle query. Its primitive deterministic programs have finite control, bit stacks, and Boolean oracle answers. Let $\mathsf{QT}_h$ denote a deterministic time bound $2^{O(\lambda(N)^h)}$. The checked oracle composition states that a polynomial-time Turing reduction to a language in $\mathsf{QT}_h$ stays in $\mathsf{QT}_h$ for $h\ge1$. Two particular exported statements fix the boundary of this result.
+\begin{itemize}
+\item \lean{six_element_intermediate_of_cost_bounds} assumes (i) the height-three sparse-witness property \eqref{eq:sparse} with power two and coefficient $c$, (ii) sparse ETH for the encoded signed, unary-indexed 3-CNFs, (iii) the IKK lower bound excluding subquadratic-log exponents for the $D_3$ identity language, (iv) a polynomial one-query implementation of the encoded lower reduction, (v) polynomial work per search row including preprocessing, and (vi) a polynomial-time paired losing-row verifier. Its conclusion includes $\coNP$ membership, cubic-log time, failure of polynomial time, and nonreducibility from both SAT and its complement under both reductions.
+\item \lean{layer_degrees_of_cost_bounds} assumes $0<h$, the $\mathsf{QT}_h$ circuit upper bound at $h$, the exclusion of $2^{o(\lambda(N)^{h+1})}$ circuit time at $h+2$, polynomial one-query implementations of the upward game map and of the game-to-equation and equation-to-game maps at the indicated heights, and polynomial cost of the height-$h$ losing verifier. It proves membership in $\coNP$, the forward many-one reduction, and failure of the reverse Turing reduction for the full-product templates. Axis retractions have separate semantic theorems. Their conditional strictness follows by the sparse argument in Section~\ref{sec:layers}.
+\end{itemize}
+
+The implementation costs here have ordinary bit-machine proofs. Store a parsed DAG as a table of records with predecessor indices. The unary natural fields in the binary word code bound sizes and indices by input length. Sequential scans implement lookups and list construction with polynomial overhead. Prefix copying produces quadratically many incidences, and at most one marking pass per variable is needed. Group aggregation uses disjoint input banks and at most one graph copy per comparison. The layered lower compiler uses a fixed number of records per gate, while retraction appends a fixed number per comparison. All resulting record and index lengths remain polynomial. A stack machine can implement a tape by two stacks, so rescanning these tables and writing a single query takes polynomially many stack operations. For sparse search store the edit sequence as a base-$(1+5m)$ counter of $w$ digits. Decoding it, applying the edits, evaluating the shared DAG once, and checking the list take polynomial time per candidate because $w=O(\lambda(N)^2)$ for the fixed coefficient. These algorithms establish the stated asymptotic implementations. The development does not supply instruction lists realizing those specific cost premises.
+
+\begin{table}[tb]
+\caption{Coverage of the verification. A conditional implication is checked with its hypotheses present. Tables of finite experiments provide independent tests on the indicated examples.}
+\label{tab:coverage}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.23\linewidth}Y@{}}
+\toprule
+Scope & Result or dependency\\ \midrule
+Kernel, finite semantics &
+Greedy games, cut sharing, arc-consistency minima, row-by-row wildcard compilation, gate counts, Abelian aggregation, axis transfer at $d\ne0$, both counterexamples and retractions.\\
+Kernel, quantitative &
+Dense and tree canonical forms, modular simulation, support transfer from \eqref{eq:sparse}, exact pp-size implication, row-count bound \eqref{eq:count}, word translations and the cost-conditional statements above.\\
+Kernel, obstructions and collapse &
+Strict-marker and colouring pp constructions, single holes and EGP, column and retract identities, clique and triangle tests, Boolean term cases, subset surjections, causal width-one games and copying, cancellative heap section bound.\\
+External circuit and time inputs &
+ETH and sparse 3-SAT, SESH and IKK Theorems~1.1--1.3, including \S\S3.2--3.4, and Kompatscher's Corollary~4 under its own conjecture. The bit-machine realizations of the named compilers are analytic.\\
+External logic and classification &
+Syntactic FO interpretations and finitary rank evaluation, the finite-CSP spectrum and dichotomy, the WNU section theorem, three-element collapsibility and the correctness of Solve1/Solve2 (Lemmas~30 and~40).\\
+Finite checks &
+Enumerated gate networks, copy tests, two-colour and graph holes, both factor margins of the six-point fibre example, low-height masks, and Boolean-axis modular circuits.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Replaying the certificate.}
+The Lean library comprises 7,674 lines in 24 source files and uses no external packages. The finite Boolean and axis calculations use kernel reduction. The sources contain no \lean{sorry}, custom axioms, \lean{native_decide}, \lean{unsafe} declarations or \lean{partial} definitions. Appendix~\ref{app:roots} lists its 123 theorem roots. The script \lean{replay_nanoda.py} checks the SHA-256 digests of the compressed and expanded certificate and compares the root names with the exports in \lean{MainSpec.lean} and the audit requests in \lean{AxiomAudit.lean}. It requires each root to be a theorem and the axiom inventory to be exactly $\{\lean{propext},\lean{Classical.choice},\lean{Quot.sound}\}$. It then runs the independent Rust checker nanoda with those three axioms permitted and checks its report on all 6,462 declarations.
+
+The README gives a separate source-reproduction procedure. It builds the Lean sources with Lake in a clean directory, runs the axiom audit, regenerates the export and compares it byte for byte with the expanded certificate. It then runs \lean{leanchecker} and \lean{leanchecker-paranoid} on the regenerated export.
+
+The separate Python verifier uses only the standard library. Among its tests are 5,120 comparisons of the marked circuit with literal projection, 1,396 prefix comparisons, and 531 tests of the three-point row algorithms. At the two retraction steps $3\to5$ and $5\to7$ it checks the full ambient binary tables and axis tables, as well as the two output masks and earlier cuts. It compares the canonical bank and modular simulation against direct evaluation and tests both $d=0$ and a mixed-axis witness. Its JSON report is deterministic. These finite runs supplement the uniform proofs.
+
+\paragraph{Open boundary.}
+The constructions leave open whether a finite template has an intermediate QCSP degree unconditionally, and whether four or five elements suffice for such an example under the two circuit-complexity hypotheses. At three elements with pins the known classification applies. At six elements a polynomial algorithm for our template would already imply the failure of ETH.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, posed the problem, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{cmmz}
+C. Carvalho, F. Madelaine, B. Martin and D. Zhuk.
+The complexity of quantified constraints: collapsibility, switchability, and the algebraic formulation.
+\emph{ACM Transactions on Computational Logic} \textbf{24}(1), 5:1--5:26, 2023.
+\doi{10.1145/3568397}. Theorem numbering follows \arx{2106.13154}.
+
+\bibitem{chen}
+H. Chen.
+The complexity of quantified constraint satisfaction: collapsibility, sink algebras, and the three-element case.
+\emph{SIAM Journal on Computing} \textbf{37}(5), 1674--1701, 2008.
+\doi{10.1137/060668572}. Corollary numbering follows \arx{cs/0607106}.
+
+\bibitem{gjs}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\emph{Theoretical Computer Science} \textbf{1}(3), 237--267, 1976.
+\doi{10.1016/0304-3975(76)90059-1}.
+
+\bibitem{fpr}
+E. Gr\"adel and W. Pakusa.
+Rank logic is dead, long live rank logic!
+\emph{Journal of Symbolic Logic} \textbf{84}(1), 54--87, 2019.
+\doi{10.1017/jsl.2018.33}.
+
+\bibitem{ikk}
+P. M. Idziak, P. Kawa{\l}ek and J. Krzaczkowski.
+Intermediate problems in modular circuits satisfiability.
+In \emph{35th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS)}, 578--590, 2020.
+\doi{10.1145/3373718.3394780}. Numbering and pages in the text follow \arx{2002.08626v2}.
+
+\bibitem{ipz}
+R. Impagliazzo, R. Paturi and F. Zane.
+Which problems have strongly exponential complexity?
+\emph{Journal of Computer and System Sciences} \textbf{63}(4), 512--530, 2001.
+\doi{10.1006/jcss.2001.1774}.
+
+\bibitem{kom}
+M. Kompatscher.
+CSAT and CEQV for nilpotent Mal'tsev algebras of Fitting length $>2$.
+\arx{2105.00689v2}, 2021, revised 2023.
+
+\bibitem{slupecki}
+\'{A}. Kunos, B. Larose and D. E. Pazmi\~no Pullas.
+S{\l}upecki digraphs.
+\emph{Algebra Universalis} \textbf{86}, article 26, 2025.
+\doi{10.1007/s00012-025-00900-z}.
+
+\bibitem{collapse}
+Q. Peng and P. Wu.
+Alternation collapse and the NP-hard versus coNP dichotomy for finite-domain quantified CSPs.
+Preprint, 7 December 2026. \href{https://github.com/zxcipo753/qcsp-alternation-collapse-and-conp-dichotomy}{Manuscript and supporting material}.
+
+\bibitem{spectrum}
+Q. Peng and P. Wu.
+Exact prime spectra of rank logic for finite-domain and valued CSPs.
+Preprint, 7 December 2026. \doi{10.5281/zenodo.24930806}. Concept DOI \doi{10.5281/zenodo.24923726}.
+
+\bibitem{rank}
+Q. Peng and P. Wu.
+A prime-field rank logic dichotomy for finite-template CSPs.
+\href{https://hexagonmath.org/2612.00515v3}{Hexagon 2612.00515v3}, 6 December 2026.
+
+\bibitem{post}
+E. L. Post.
+\emph{The Two-Valued Iterative Systems of Mathematical Logic}.
+Annals of Mathematics Studies, no.~5. Princeton University Press, 1941.
+\href{https://www.jstor.org/stable/j.ctt1bgzb1r}{Publisher's edition}.
+
+\bibitem{zhukcsp}
+D. Zhuk.
+A proof of the CSP dichotomy conjecture.
+\emph{Journal of the ACM} \textbf{67}(5), 30:1--30:78, 2020.
+\doi{10.1145/3402029}.
+
+\bibitem{strong}
+D. Zhuk.
+Strong subalgebras and the constraint satisfaction problem.
+\arx{2005.00593}, 2020.
+
+\bibitem{pgp}
+D. Zhuk.
+The complexity of the Quantified CSP having the polynomially generated powers property.
+\arx{2110.09504}, 2021.
+
+\bibitem{zhukgap}
+D. Zhuk.
+$\Pi_2^P$ vs PSpace dichotomy for the quantified constraint satisfaction problem.
+\emph{SIAM Journal on Computing} \textbf{54}(6), 1514--1567, 2025.
+\doi{10.1137/25M1725747}. Numbering and pages in the text follow \arx{2404.03844v2}.
+
+\bibitem{zm}
+D. Zhuk and B. Martin.
+QCSP monsters and the demise of the Chen conjecture.
+\emph{Journal of the ACM} \textbf{69}(5), 35:1--35:44, 2022.
+\doi{10.1145/3563820}. First circulated in 2019. Numbering and pages in the text follow \arx{1907.00239v4}.
+\end{thebibliography}
+\clearpage
+\appendix
+\section{Exported theorem roots}\label{app:roots}
+For each short name in Table~\ref{tab:roots}, the public alias is \lean{MainSpec.}\emph{name}. Replay checks the fully qualified name in its declaring namespace.
+
+{\small\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.04}
+\begin{longtable}{@{}p{.496\linewidth}p{.49\linewidth}@{}}
+\caption{The 123 audited theorem roots, in the order of the export groups.}\label{tab:roots}\\
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Exported theorem names}}\\ \midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\small Table \thetable\ continued\enspace$\cdot$\enspace Exported theorem names}\\
+\midrule
+\endhead
+\bottomrule\endfoot
+\multicolumn{2}{@{}l}{\emph{Greedy games and cut copies}}\\*
+\lean{semilattice_greedy_iff} & \lean{semilattice_losing_certificate} \\
+\lean{finite_prefix_collapse} & \lean{semilattice_prefix_collapse} \\
+\lean{compileToTwoBlock_size} & \lean{flatMeet_and_p_hypotheses} \\
+\lean{stableAt_hypotheses} &  \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Arc consistency}}\\*
+\lean{fixedPoint_stable} & \lean{fixedPoint_preserves_solutions} \\
+\lean{arc_minima_solution} & \lean{decideCSP_iff} \\
+\lean{pinned_arc_consistency_iff} &  \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Wildcard compilers and Abelian aggregation}}\\*
+\lean{wildcard_preserves_flatMeet_and_p} & \lean{wildcard_identity_pair} \\
+\lean{circuitsToQCSP_iff} & \lean{circuitsToQCSP_game_iff} \\
+\lean{circuitsToQCSP_size} & \lean{qcspToCircuits_iff} \\
+\lean{qcspToCircuits_row_iff} & \lean{qcspToCircuits_size} \\
+\lean{abelian_single_identity_iff} & \lean{abelian_single_identity_size} \\
+\lean{shared_abelian_single_iff} & \lean{shared_abelian_single_size} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Full-prefix wildcard games}}\\*
+\lean{wildcard_prefix_collapse} & \lean{prefixToCircuits_iff} \\
+\lean{prefixToCircuits_size} & \lean{wildcard_losing_certificate} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Axis simulation and product retractions}}\\*
+\lean{six_element_bijection} & \lean{wildcard_axis_cardinality} \\
+\lean{d232_twelve_elements} & \lean{axis_lower_reduction_iff} \\
+\lean{axis_lower_reduction_size} & \lean{axis_sparse_witness_transfer} \\
+\lean{zero_difference_counterexample} & \lean{mixed_axis_necessity_witness} \\
+\lean{six_element_lower_iff} & \lean{layered_retraction_reduction} \\
+\lean{layered_retraction_size} & \lean{log_power_gap} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Canonical and modular forms}}\\*
+\lean{canonical_form_exact} & \lean{canonical_form_size} \\
+\lean{canonical_tree_exact} & \lean{expandCanonical_size} \\
+\lean{ikk_fact_3_1} &  \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Sparse search and pp-size bounds}}\\*
+\lean{sparseEquation_size} & \lean{sparse_axis_counterexample} \\
+\lean{sparseRows_count} & \lean{sparseRows_complete} \\
+\lean{evaluatePrefix_exact} & \lean{six_sparse_list} \\
+\lean{six_sparse_search_iff} & \lean{six_sparse_search_count} \\
+\lean{tau_pp_size_lower_bound} &  \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Product games and equations}}\\*
+\lean{layer_list_retraction_iff} & \lean{layer_list_retraction_size} \\
+\lean{layer_game_reduction_iff} & \lean{layer_game_single_equation} \\
+\lean{layer_game_equation_nodes} & \lean{layer_equation_game} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Axis retractions with cuts}}\\*
+\lean{axis_cut_embed} & \lean{axis_retraction_reduction} \\
+\lean{axis_retraction_size} & \lean{axis_game_retraction_iff} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Oracle simulations and sparse SAT}}\\*
+\lean{poly_turing_preserves_quasitime} & \lean{adjacent_time_separation} \\
+\lean{many_one_is_turing} & \lean{abstract_ascending_degrees} \\
+\lean{lower_log_power_littleO} & \lean{ikk_lower_excludes_reduction} \\
+\lean{ikk_lower_excludes_polynomial_target} & \lean{ikk_degree_separation} \\
+\lean{no_quasipolynomial_hardness} & \lean{threeSAT_encoding_exact} \\
+\lean{sparseETH_excludes_cubic_time} & \lean{complement_query} \\
+\lean{sparseETH_no_SAT_or_coSAT_reduction} &  \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Binary words and implementation premises}}\\*
+\lean{decode_encode} & \lean{encode_of_decode} \\
+\lean{encoded_language_exact} & \lean{translate_language} \\
+\lean{six_word_reduction_exact} & \lean{game_word_to_layer_equation} \\
+\lean{layer_equation_word_to_game} & \lean{layer_word_reduction_exact} \\
+\lean{six_word_search_exact} & \lean{sentence_input_bits} \\
+\lean{six_word_candidate_bound} & \lean{word_losing_certificate} \\
+\lean{wildcard_coNP_of_verifier_time} & \lean{query_many_one} \\
+\lean{all_words_candidate_bound} & \lean{six_time_of_search_overhead} \\
+\lean{six_element_intermediate_of_cost_bounds} & \lean{layer_degrees_of_cost_bounds} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Flattening pp formulas}}\\*
+\lean{flatten_exact} & \lean{flatten_size} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Unconditional obstructions}}\\*
+\lean{b4_preserves_s_g_f} & \lean{b4_full_prefix_collapse} \\
+\lean{b4_coNAE3SAT_reduction} & \lean{b4_coNAE3SAT_size} \\
+\lean{b4_single_hole_EGP} & \lean{b4_single_hole_size} \\
+\lean{b4_generators_contain_binary_cube} & \lean{general_coCSP_embedding} \\
+\lean{general_coCSP_size} & \lean{liftedTemplate_preserves} \\
+\lean{liftedTemplate_full_prefix_collapse} & \lean{bq_full_prefix_collapse} \\
+\lean{bq_preserves_flatMeet_and_s0} & \lean{bq_graph_exact_holes} \\
+\lean{bq_graph_size} & \lean{column_normalization_iff} \\
+\lean{core_column_normalization_iff} & \lean{bq_clique_min_support} \\
+\lean{subalgebra_power_eq} & \lean{triangle_two_column_subalgebras} \\
+\addlinespace[3pt]
+\multicolumn{2}{@{}l}{\emph{Conservative Taylor games}}\\*
+\lean{slupecki_subset_surjection} & \lean{boolean_conservative_taylor_cases} \\
+\lean{conservative_width1_collapsible} & \lean{conservative_fo_copying_reduction} \\
+\lean{conservative_copy_size} & \lean{conservative_only_prime_two} \\
+\end{longtable}
+}
+\end{document}

@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "resource_type": {
+      "id": "publication-preprint"
+    },
+    "title": "Wildcard Circuit Equivalence and a Conditional Hierarchy of Quantified CSPs in coNP",
+    "publication_date": "2026-12-08",
+    "version": "1.0.0",
+    "publisher": "Zenodo",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Wu, Peiwei",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0008-3096-1669"
+            }
+          ]
+        },
+        "affiliations": []
+      }
+    ],
+    "contributors": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": [],
+        "role": {
+          "id": "contactperson"
+        }
+      }
+    ],
+    "description": "<p>Adjoining a wildcard to the operation tables of a finite algebra represents simultaneous circuit equivalence by full quantified constraint satisfaction on a pinned template of bounded CSP width. A semilattice strategy compiles arbitrary prefixes to two-block fullness. Restricting a layered algebra to its coordinate axes gives a six-element template in coNP. ETH excludes polynomial time for this template. The Strong Exponential Size Hypothesis gives a deterministic cubic-logarithmic exponent and an exponential-in-square-root lower bound on exact pp definitions of the cover relations on disjoint triples.</p><p>Under both hypotheses, alternating prime layers give two infinite strictly ascending chains of polynomial-time Turing degrees below coNP-completeness. The full-product chain starts on thirteen elements. The axis chain starts on six and has carrier size linear in the height. Two four-element constructions give unconditional obstructions to tractability and column tests. Conservative Taylor templates have width-one full-prefix collapsibility and the exact unordered rank-logic spectrum of their pinned CSP.</p>",
+    "subjects": [
+      {
+        "subject": "Quantified constraint satisfaction"
+      },
+      {
+        "subject": "Circuit equivalence"
+      },
+      {
+        "subject": "Polynomial-time Turing degrees"
+      },
+      {
+        "subject": "Semilattice polymorphisms"
+      },
+      {
+        "subject": "Finite model theory"
+      }
+    ],
+    "languages": [
+      {
+        "id": "eng"
+      }
+    ],
+    "rights": [
+      {
+        "id": "cc-by-4.0"
+      },
+      {
+        "id": "mit"
+      }
+    ]
+  }
+}

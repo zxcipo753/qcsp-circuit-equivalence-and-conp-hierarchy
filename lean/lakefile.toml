@@ -1,0 +1,11 @@
+name = "qcsp_circuit_hierarchy"
+version = "1.0.0"
+defaultTargets = ["Audit"]
+moreLeanArgs = ["-j", "1", "-M", "1024", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "QCSPCircuit"
+
+[[lean_lib]]
+name = "Audit"
+roots = ["MainSpec", "AxiomAudit"]
